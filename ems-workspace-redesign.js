@@ -12,33 +12,44 @@
     try { return formatDate(value); } catch { return String(value); }
   };
 
-  function daysRemaining(cadet, field) {
+  function deadlineInfo(cadet, field) {
     const value = cadet?.[field];
-    if (!value) return "-";
+    if (!value) return { label: "Not set", date: "No deadline recorded" };
     const due = new Date(`${value}T12:00:00`);
-    if (Number.isNaN(due.getTime())) return "-";
-    return `${Math.max(0, Math.ceil((due - new Date()) / 86400000))}d`;
+    if (Number.isNaN(due.getTime())) return { label: "Not set", date: String(value) };
+    const days = Math.ceil((due - new Date()) / 86400000);
+    const label = days < 0
+      ? `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} overdue`
+      : days === 0
+        ? "Due today"
+        : `${days} ${days === 1 ? "day" : "days"} left`;
+    return { label, date: `Due ${displayDate(value)}` };
   }
 
   function cadetRow(cadet) {
     const ras = Number(cadet.trainingRaCount || 0);
     const progress = Math.min(100, Math.round((ras / 4) * 100));
+    const day14 = deadlineInfo(cadet, "day14Due");
+    const day28 = deadlineInfo(cadet, "day28Due");
+    const identity = [cadet.callsign, cadet.employeeNumber ? `#${cadet.employeeNumber}` : "", cadet.timezone].filter(Boolean).join(" · ");
     return `
       <button class="cadet-stage-row" data-view-sheet-notes="${html(cadet.id)}" type="button">
-        <span class="cadet-stage-person"><strong>${html(cadet.name || "Unnamed cadet")}</strong><small>${html(cadet.callsign || "No callsign")}${cadet.employeeNumber ? ` · #${html(cadet.employeeNumber)}` : ""}</small></span>
+        <span class="cadet-stage-person"><strong>${html(cadet.name || "Unnamed cadet")}</strong><small>${html(identity || "No callsign or employee number")}</small></span>
         <span class="cadet-stage-status">${html(cadet.status || cadet.rank || "Cadet")}</span>
-        <span><small>14d</small>${html(daysRemaining(cadet, "day14Due"))}</span>
-        <span><small>28d</small>${html(daysRemaining(cadet, "day28Due"))}</span>
-        <span><small>Last RA</small>${html(displayDate(cadet.lastRaDate))}</span>
-        <span class="cadet-stage-progress"><small>RA progress</small><i><b style="width:${progress}%"></b></i>${ras} / 4</span>
+        <span class="cadet-deadline"><strong>${html(day14.label)}</strong><small>${html(day14.date)}</small></span>
+        <span class="cadet-deadline"><strong>${html(day28.label)}</strong><small>${html(day28.date)}</small></span>
+        <span class="cadet-last-ra"><strong>${html(displayDate(cadet.lastRaDate))}</strong><small>${Number(cadet.uniqueFtoRaCount || 0)} unique FTO ${Number(cadet.uniqueFtoRaCount || 0) === 1 ? "RA" : "RAs"}</small></span>
+        <span class="cadet-stage-progress"><i><b style="width:${progress}%"></b></i><strong>${ras} / 4</strong></span>
       </button>`;
   }
 
   function renderStage(container, count, cadets, emptyText) {
     if (count) count.textContent = String(cadets.length);
-    if (container) container.innerHTML = cadets.length
-      ? cadets.map(cadetRow).join("")
-      : `<p class="workspace-empty">${html(emptyText)}</p>`;
+    if (container) container.innerHTML = `
+      <div class="cadet-stage-columns" aria-hidden="true">
+        <span>Cadet</span><span>Status</span><span>14-day limit</span><span>28-day limit</span><span>Last RA / FTOs</span><span>RA progress</span>
+      </div>
+      ${cadets.length ? cadets.map(cadetRow).join("") : `<p class="workspace-empty">${html(emptyText)}</p>`}`;
   }
 
   renderCadetTrainingGroups = function renderCadetTrainingGroupsRedesign() {
@@ -46,6 +57,98 @@
     renderStage(els.needsDay1List, els.needsDay1Count, cadets.filter((cadet) => !cadet.day1 && !cadet.day2), "No cadets are waiting for Day 1 training.");
     renderStage(els.needsDay2List, els.needsDay2Count, cadets.filter((cadet) => cadet.day1 && !cadet.day2), "No cadets are waiting for Day 2 training.");
     renderStage(els.trainingCompleteList, els.trainingCompleteCount, cadets.filter((cadet) => cadet.day2), "No cadets have completed Day 2 training yet.");
+  };
+
+  const originalRenderCadets = renderCadets;
+  renderCadets = function renderCadetsRedesign() {
+    originalRenderCadets();
+    if (els.cadetPageSummary) els.cadetPageSummary.textContent = "Grouped by completed training day. Select a cadet to view focus areas and feedback.";
+  };
+
+  function renderOverviewSummary() {
+    const overview = document.querySelector('[data-view="overview"]');
+    const priority = overview?.querySelector(".overview-priority-grid");
+    if (!overview || !priority) return;
+    let summary = overview.querySelector("[data-workspace-overview-summary]");
+    if (!summary) {
+      summary = document.createElement("section");
+      summary.dataset.workspaceOverviewSummary = "true";
+      summary.className = "workspace-summary-strip";
+      priority.before(summary);
+    }
+    const active = state.cadets.filter((cadet) => cadet.day1).length;
+    const trainingRequired = state.cadets.filter((cadet) => !cadet.day1 || !cadet.day2).length;
+    summary.innerHTML = `
+      <div><small>Active cadets</small><strong>${active}</strong></div>
+      <div><small>Training required</small><strong>${trainingRequired}</strong></div>
+      <div><small>Upcoming training</small><strong>${liveTrainingSessions.length}</strong></div>
+      <div><small>Upcoming interviews</small><strong>${liveInterviewSessions.length}</strong></div>`;
+  }
+
+  const originalRenderOverview = renderOverview;
+  renderOverview = function renderOverviewRedesign() {
+    originalRenderOverview();
+    renderOverviewSummary();
+  };
+
+  let selectedRaCadetId = "";
+  function raCadets() {
+    return state.cadets
+      .filter((cadet) => cadet.lastRaDate || Number(cadet.trainingRaCount || 0) || Number(cadet.uniqueFtoRaCount || 0))
+      .sort((a, b) => String(b.lastRaDate || "").localeCompare(String(a.lastRaDate || "")));
+  }
+
+  function renderRaWorkspace() {
+    const page = document.querySelector('[data-view="ras"]');
+    const layout = page?.querySelector(".ras-two-column-layout");
+    const acceptedPanel = page?.querySelector(".ras-accepted-panel");
+    if (!page || !layout || !acceptedPanel) return;
+    page.querySelector(".ras-page-header h2").textContent = "RA's";
+    const cadets = raCadets();
+    if (!selectedRaCadetId || !cadets.some((cadet) => String(cadet.id) === selectedRaCadetId)) {
+      selectedRaCadetId = String(cadets[0]?.id || "");
+    }
+    let table = acceptedPanel.querySelector("[data-ra-workspace-cadets]");
+    if (!table) {
+      table = document.createElement("div");
+      table.dataset.raWorkspaceCadets = "true";
+      acceptedPanel.querySelector(".ras-simple-table")?.after(table);
+    }
+    table.innerHTML = cadets.length ? `
+      <div class="ra-workspace-columns"><span>Cadet</span><span>Last RA</span><span>Unique FTOs</span><span>RA progress</span></div>
+      ${cadets.map((cadet) => {
+        const count = Number(cadet.trainingRaCount || 0);
+        const progress = Math.min(100, Math.round((count / 4) * 100));
+        return `<button class="ra-workspace-row ${String(cadet.id) === selectedRaCadetId ? "selected" : ""}" data-ra-detail-cadet="${html(cadet.id)}" type="button"><span><strong>${html(cadet.name || "Unnamed cadet")}</strong><small>${html(cadet.callsign || "No callsign")}</small></span><span>${html(displayDate(cadet.lastRaDate))}</span><span>${Number(cadet.uniqueFtoRaCount || 0)}</span><span class="ra-table-progress"><i><b style="width:${progress}%"></b></i><strong>${count} / 4</strong></span></button>`;
+      }).join("")}` : `<p class="workspace-empty">No completed RAs were found yet.</p>`;
+    acceptedPanel.querySelector(".ras-simple-table")?.classList.add("legacy-ra-list-hidden");
+
+    let detail = layout.querySelector("[data-ra-workspace-detail]");
+    if (!detail) {
+      detail = document.createElement("aside");
+      detail.dataset.raWorkspaceDetail = "true";
+      detail.className = "ra-workspace-detail";
+      layout.appendChild(detail);
+    }
+    const cadet = cadets.find((entry) => String(entry.id) === selectedRaCadetId);
+    if (!cadet) {
+      detail.innerHTML = `<p class="workspace-empty">Select a cadet to view their RA details.</p>`;
+      return;
+    }
+    const count = Number(cadet.trainingRaCount || 0);
+    const progress = Math.min(100, Math.round((count / 4) * 100));
+    detail.innerHTML = `
+      <header><div><small>Selected cadet</small><h2>${html(cadet.name || "Unnamed cadet")}</h2><p>${html(cadet.callsign || "No callsign")}</p></div><button data-view-sheet-notes="${html(cadet.id)}" type="button">View Record</button></header>
+      <div class="ra-detail-metrics"><div><small>Last RA</small><strong>${html(displayDate(cadet.lastRaDate))}</strong></div><div><small>Unique FTO RAs</small><strong>${Number(cadet.uniqueFtoRaCount || 0)}</strong></div><div><small>RA progress</small><strong>${count} / 4</strong></div></div>
+      <div class="ra-detail-progress"><i><b style="width:${progress}%"></b></i><span>${progress}%</span></div>
+      <section><h3>Current training stage</h3><p>${cadet.day2 ? "Day 2 trained" : cadet.day1 ? "Day 1 trained" : "Not trained"}</p></section>
+      <section><h3>Current focus</h3><p>${cadet.latestStruggles?.length ? `${cadet.latestStruggles.length} focus group${cadet.latestStruggles.length === 1 ? "" : "s"} recorded` : "No focus areas recorded"}</p></section>`;
+  }
+
+  const originalRenderMassPings = renderMassPingPanels;
+  renderMassPingPanels = function renderMassPingWorkspace() {
+    originalRenderMassPings();
+    renderRaWorkspace();
   };
 
   function trainingRows() {
@@ -134,11 +237,16 @@
     if (trainingTab) { trainingView = trainingTab.dataset.trainingView; renderTrainingWorkspace(); }
     const interviewTab = event.target.closest("[data-interview-view]");
     if (interviewTab) { interviewView = interviewTab.dataset.interviewView; renderInterviewWorkspace(); }
+    const raCadet = event.target.closest("[data-ra-detail-cadet]");
+    if (raCadet) { selectedRaCadetId = String(raCadet.dataset.raDetailCadet || ""); renderRaWorkspace(); }
     const session = event.target.closest("[data-training-session]");
     if (session) { selectedTraining = Number(session.dataset.trainingSession) || 0; renderTrainingWorkspace(); }
   });
 
   renderResources();
+  renderOverviewSummary();
+  renderRaWorkspace();
+  if (els.cadetPageSummary) els.cadetPageSummary.textContent = "Grouped by completed training day. Select a cadet to view focus areas and feedback.";
   renderCadetTrainingGroups();
   renderTrainingWorkspace();
   renderInterviewWorkspace();
