@@ -92,7 +92,7 @@ button, input, select, textarea { font: inherit; }
 
 .workspace-page { max-width: 1600px; margin: 0 auto; }
 .workspace-page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.workspace-page-head h1 { margin: 0; font-size: 1.65rem; line-height: 1.1; letter-spacing: 0; }
+.workspace-page-head h1 { margin: 0; font-size: 1.42rem; line-height: 1.1; letter-spacing: 0; }
 .workspace-page-head p { margin: 4px 0 0; color: var(--ems-muted); font-size: 0.84rem; }
 .workspace-action, .workspace-link-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border: 1px solid rgba(216,120,135,.72); border-radius: 6px; background: rgba(216,120,135,.16); color: var(--ems-text); padding: 7px 12px; font-size: 0.82rem; font-weight: 750; text-decoration: none; cursor: pointer; }
 .workspace-link-button.full { width: 100%; margin-top: 12px; }
@@ -148,21 +148,21 @@ button, input, select, textarea { font: inherit; }
 .cadets-page-main { width: 100%; }
 .cadets-page-side, .cadet-grid, .ra-offers-panel { display: none !important; }
 .cadets-page-heading { display: block !important; margin-bottom: 12px !important; }
-.cadets-page-heading h2 { margin: 0 !important; font-size: 1.65rem !important; }
+.cadets-page-heading h2 { margin: 0 !important; font-size: 1.42rem !important; }
 .cadets-page-heading p { margin: 4px 0 0 !important; font-size: .82rem !important; }
 .cadet-training-status-block { margin: 0 !important; }
 .cadet-training-status-heading { display: none !important; }
 .cadets-page .cadet-training-status-block .cadet-training-groups { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; gap: 10px !important; }
-.cadet-training-group { overflow: hidden; padding: 0 !important; border: 1px solid var(--ems-border) !important; border-radius: 7px !important; background: rgba(18,27,37,.58) !important; }
+.cadet-training-group { overflow: hidden; min-height: 0 !important; padding: 0 !important; border: 1px solid var(--ems-border) !important; border-radius: 7px !important; background: rgba(18,27,37,.58) !important; box-shadow: none !important; }
 .cadets-page .cadet-training-group { width: 100% !important; min-width: 0 !important; }
 .needs-day1-group { order: 1; }
 .needs-day2-group { order: 2; }
-.training-complete-group { order: 3; }
-.cadet-training-group-head { min-height: 42px; padding: 8px 13px !important; }
+.training-complete-group { display: block !important; order: 3; }
+.cadet-training-group-head { min-height: 42px; margin-bottom: 0 !important; padding: 8px 13px !important; }
 .cadet-training-group-head h2 { font-size: .98rem !important; }
 .cadet-training-group-head strong { min-width: 26px; border-radius: 999px !important; padding: 3px 8px !important; font-size: .74rem; }
 .needs-day1-group .cadet-training-group-head { background: rgba(200,93,102,.19); }
-.needs-day2-group .cadet-training-group-head { background: rgba(111,169,201,.16); }
+.needs-day2-group .cadet-training-group-head { background: rgba(220,149,73,.16); }
 .training-complete-group .cadet-training-group-head { background: rgba(127,169,141,.17); }
 .cadet-training-group-list { display: block !important; padding: 0 !important; }
 .cadet-stage-columns, .cadet-stage-row { display: grid; grid-template-columns: minmax(230px, 1.35fr) minmax(90px,.65fr) minmax(125px,.8fr) minmax(125px,.8fr) minmax(145px,.9fr) minmax(150px,1fr); align-items: center; gap: 12px; }
@@ -201,7 +201,7 @@ button, input, select, textarea { font: inherit; }
 .roster-page { max-width: 1600px !important; margin: 0 auto !important; }
 .roster-page-layout { grid-template-columns: minmax(0,1.7fr) minmax(280px,.55fr) !important; gap: 12px !important; }
 .roster-page-heading { min-height: 54px !important; margin-bottom: 10px !important; }
-.roster-page-heading h2 { font-size: 1.65rem !important; }
+.roster-page-heading h2 { font-size: 1.42rem !important; }
 .roster-directory, .qualifications-panel, .roster-side-panel { border-radius: 7px !important; box-shadow: none !important; }
 .roster-rank-group { margin-bottom: 7px !important; }
 .roster-rank-heading { min-height: 36px !important; padding: 7px 10px !important; }
@@ -214,7 +214,7 @@ button, input, select, textarea { font: inherit; }
 /* RA workspace */
 .ras-page { max-width: 1600px !important; margin: 0 auto !important; }
 .ras-page-header { align-items: center !important; margin-bottom: 12px !important; }
-.ras-page-header h2 { margin: 0 !important; font-size: 1.65rem !important; }
+.ras-page-header h2 { margin: 0 !important; font-size: 1.42rem !important; }
 .ras-page-header p { margin: 4px 0 0 !important; font-size: .82rem !important; }
 .ras-two-column-layout { display: grid !important; grid-template-columns: minmax(0,1.45fr) minmax(330px,.65fr) !important; grid-template-areas: "pings detail" "cadets detail" !important; align-items: start !important; gap: 12px !important; }
 .ras-mass-pings-panel { grid-area: pings; }
@@ -258,7 +258,7 @@ button, input, select, textarea { font: inherit; }
 /* Settings */
 .settings-page { max-width: 1500px !important; margin: 0 auto !important; }
 .settings-page-header { min-height: 58px !important; margin-bottom: 10px !important; }
-.settings-page-header h2 { font-size: 1.65rem !important; }
+.settings-page-header h2 { font-size: 1.42rem !important; }
 .settings-eyebrow, .settings-role-pill { display: none !important; }
 .settings-main-panel { border: 1px solid var(--ems-border) !important; border-radius: 7px !important; background: rgba(18,27,37,.58) !important; padding: 14px !important; box-shadow: none !important; }
 .settings-top-grid { gap: 12px !important; }
