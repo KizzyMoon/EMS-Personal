@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="ems-dashboard.css?v=20261124-clean-timezone-tags-1" />
     <link rel="stylesheet" href="ems-cadet-status-overrides.css?v=20261124-flat-cadet-cards-1" />
     <link rel="stylesheet" href="ems-tablet-shell.css?v=20261125-tablet-shell-1" />
+    <link rel="stylesheet" href="ems-workspace-redesign.css?v=20261128-workspace-1" />
   </head>
   <body>
     <main class="app">
@@ -38,17 +39,21 @@
             <span>Roster</span>
             <strong class="sidebar-page-count" data-sidebar-roster-count>0</strong>
           </button>
+          <button data-tab="training" type="button" aria-label="Training">
+            <span class="nav-symbol" aria-hidden="true">T</span>
+            <span>Training</span>
+          </button>
+          <button data-tab="interviews" type="button" aria-label="Interviews">
+            <span class="nav-symbol" aria-hidden="true">I</span>
+            <span>Interviews</span>
+          </button>
           <button data-tab="ras" type="button" aria-label="RA's">
             <img class="nav-icon" src="Ras.png?v=20260803-35" alt="" />
             <span>RA's</span>
           </button>
-<button data-tab="cheat-sheet" type="button" aria-label="Cheat Sheet">
-            <img class="nav-icon" src="cheat sheet.png?v=20260802-1" alt="" />
-            <span>Cheat Sheet</span>
-          </button>
-          <button class="mobile-quick-tab" data-tab="quick-links" type="button" aria-label="Quick Links">
-            <img class="nav-icon" src="nav-quick-links.png?v=20260728-1" alt="" />
-            <span>Quick Links</span>
+          <button data-tab="resources" type="button" aria-label="Resources">
+            <span class="nav-symbol" aria-hidden="true">R</span>
+            <span>Resources</span>
           </button>
           <button class="mobile-settings-tab" data-tab="settings" type="button" aria-label="Settings">
             <img class="nav-icon" src="nav-settings.svg?v=20260728-1" alt="" />
@@ -153,6 +158,48 @@
         <button class="toolbar-mass-ping" data-action="create-mass-ping" type="button">Mass Ping</button>
       </section>
 
+      <section class="view is-hidden workspace-page training-workspace" data-view="training">
+        <header class="workspace-page-head">
+          <div>
+            <h1>Training</h1>
+            <p>Training schedule, attendance and guides in one place.</p>
+          </div>
+          <button class="workspace-action" data-action="add-private-training" type="button">Add Private Training</button>
+        </header>
+        <div class="workspace-tabs" role="tablist" aria-label="Training views">
+          <button class="active" data-training-view="schedule" type="button">Schedule</button>
+          <button data-training-view="day1" type="button">Day 1 Guide</button>
+          <button data-training-view="day2" type="button">Day 2 Guide</button>
+        </div>
+        <div data-training-workspace-content></div>
+      </section>
+
+      <section class="view is-hidden workspace-page interviews-workspace" data-view="interviews">
+        <header class="workspace-page-head">
+          <div>
+            <h1>Interviews</h1>
+            <p>Upcoming sessions and interview attendance.</p>
+          </div>
+          <a class="workspace-link-button" href="https://docs.google.com/spreadsheets/d/1ZxxFzXMv2BS9bDO3fJUpNWEYe-0767W-fslO1bbsv78/edit?usp=drivesdk" target="_blank" rel="noopener">Open Source Sheet</a>
+        </header>
+        <div class="workspace-tabs" role="tablist" aria-label="Interview views">
+          <button class="active" data-interview-view="sessions" type="button">Upcoming Sessions</button>
+          <button data-interview-view="signup" type="button">Interview Sign Up</button>
+          <button data-interview-view="leads" type="button">Leads</button>
+        </div>
+        <div data-interviews-workspace-content></div>
+      </section>
+
+      <section class="view is-hidden workspace-page resources-workspace" data-view="resources">
+        <header class="workspace-page-head">
+          <div>
+            <h1>Resources</h1>
+            <p>Clinical guides, SOPs and forms.</p>
+          </div>
+        </header>
+        <div class="resource-browser" data-resource-browser></div>
+      </section>
+
             <section class="view overview-dashboard overview-reference-layout" data-view="overview">
         <section class="overview-priority-grid">
           <article class="panel overview-priority-card overview-training-card">
@@ -211,8 +258,8 @@
           <main class="cadets-page-main">
             <header class="cadets-page-heading">
               <div>
-                <h2>Active Cadets</h2>
-                <p class="muted" data-cadet-page-summary>Cadets who have completed Day 1 training.</p>
+                <h2>Cadets</h2>
+                <p class="muted" data-cadet-page-summary>Grouped by completed training day.</p>
                 <p class="cadet-personal-sync-status is-hidden" data-cadet-personal-sync></p>
               </div>
             </header>
@@ -230,7 +277,7 @@
           <div class="cadet-training-groups" aria-label="Cadet training status">
           <article class="panel cadet-training-group training-complete-group">
             <div class="cadet-training-group-head">
-              <h2>Training Complete</h2>
+              <h2>Day 2 Trained</h2>
               <strong data-training-complete-count>0</strong>
             </div>
             <div class="cadet-training-group-list" data-training-complete-list></div>
@@ -238,7 +285,7 @@
 
           <article class="panel cadet-training-group needs-day1-group">
             <div class="cadet-training-group-head">
-              <h2>Needs Day 1</h2>
+              <h2>Not Trained</h2>
               <strong data-needs-day1-count>0</strong>
             </div>
             <div class="cadet-training-group-list" data-needs-day1-list></div>
@@ -246,7 +293,7 @@
 
           <article class="panel cadet-training-group needs-day2-group">
             <div class="cadet-training-group-head">
-              <h2>Needs Day 2</h2>
+              <h2>Day 1 Trained</h2>
               <strong data-needs-day2-count>0</strong>
             </div>
             <div class="cadet-training-group-list" data-needs-day2-list></div>
