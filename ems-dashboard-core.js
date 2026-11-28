@@ -1,5 +1,5 @@
 (() => {
-  const LEGACY_SRC = "ems-dashboard-legacy.js?v=20261128-all-cadets-1";
+  const LEGACY_SRC = "ems-dashboard-legacy.js?v=20261128-all-cadets-2";
   const PRIVATE_TRAINING_KEY = "highlife-ems-private-training-v1";
 
   function loadLegacyDashboard() {
