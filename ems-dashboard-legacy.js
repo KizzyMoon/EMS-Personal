@@ -5706,6 +5706,10 @@ els.dialogForm.addEventListener("submit", (event) => {
   if (event.submitter?.value === "save") saveDialog();
 });
 
+if (state.members.length) {
+  mergeCurrentRosterCadets();
+  saveState({ cloud: false });
+}
 render();
 setActiveTab(activeTab);
 autoSyncGoogleSheets();
