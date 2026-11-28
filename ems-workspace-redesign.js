@@ -2,6 +2,7 @@
   const DAY_ONE_GUIDE = "https://docs.google.com/document/d/1cCbYAlOkZ0ZSn1kbN2U_4Ql-bUiunQJwxBfY1hMsF2w/preview";
   const DAY_TWO_GUIDE = "https://docs.google.com/document/d/1pE2pAXrG3TDVf6JPaqYqKDCvTts2KecbG0X0aOLF9Ro/preview";
   const INTERVIEW_SIGNUP = "https://docs.google.com/spreadsheets/d/1ZxxFzXMv2BS9bDO3fJUpNWEYe-0767W-fslO1bbsv78/edit?usp=drivesdk";
+  const INTERVIEW_RECORDS = "https://docs.google.com/spreadsheets/d/1eNASopPX0MXnh7CuQVy3fL7Y5WQdou2HqFn2vDztLqw/edit?gid=398040619#gid=398040619";
 
   const html = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -205,6 +206,10 @@
     const root = document.querySelector("[data-interviews-workspace-content]");
     if (!root) return;
     document.querySelectorAll("[data-interview-view]").forEach((button) => button.classList.toggle("active", button.dataset.interviewView === interviewView));
+    if (interviewView === "records") {
+      root.innerHTML = `<section class="guide-workspace"><header><div><small>Interview records</small><h2>Interview Records</h2></div><a class="workspace-link-button" href="${INTERVIEW_RECORDS}" target="_blank" rel="noopener">Open in Google Sheets</a></header><iframe title="Interview Records" src="https://docs.google.com/spreadsheets/d/1eNASopPX0MXnh7CuQVy3fL7Y5WQdou2HqFn2vDztLqw/preview?gid=398040619"></iframe></section>`;
+      return;
+    }
     if (interviewView === "signup") {
       root.innerHTML = `<section class="guide-workspace"><header><div><small>Records</small><h2>Interview Sign Up</h2></div><a class="workspace-link-button" href="${INTERVIEW_SIGNUP}" target="_blank" rel="noopener">Open in Google Sheets</a></header><iframe title="Interview Sign Up" src="https://docs.google.com/spreadsheets/d/1ZxxFzXMv2BS9bDO3fJUpNWEYe-0767W-fslO1bbsv78/preview"></iframe></section>`;
       return;
