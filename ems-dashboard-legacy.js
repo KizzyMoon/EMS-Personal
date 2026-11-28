@@ -52,6 +52,8 @@ let liveInterviewSessions = [];
 let interviewLoadState = "loading";
 let interviewLoadMessage = "Refreshing…";
 let cadetPersonalSyncRunId = 0;
+let latestCadetSpreadsheetId = "";
+let latestCadetSheets = [];
 let cadetPersonalSyncProgress = {
   active: false,
   completed: 0,
@@ -534,6 +536,43 @@ function replaceByName(existing, incoming, normalizer) {
   }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }
 
+function cadetIdentityMatch(cadet, member) {
+  const employeeNumber = normalizeEmployeeNumber(member.employeeNumber);
+  const callsign = normalizeCallsign(member.callsign);
+  const name = normalizeKey(member.name);
+  return (employeeNumber && normalizeEmployeeNumber(cadet.employeeNumber) === employeeNumber)
+    || (callsign && normalizeCallsign(cadet.callsign) === callsign)
+    || (name && normalizeKey(cadet.name) === name);
+}
+
+function mergeCurrentRosterCadets() {
+  const rosterCadets = state.members.filter((member) => normalizeKey(member.rank).includes("cadet"));
+  for (const member of rosterCadets) {
+    const existing = state.cadets.find((cadet) => cadetIdentityMatch(cadet, member));
+    if (existing) {
+      existing.employeeNumber = member.employeeNumber || existing.employeeNumber;
+      existing.name = member.name || existing.name;
+      existing.callsign = member.callsign || existing.callsign;
+      existing.timezone = member.timezone || existing.timezone;
+      existing.status = member.status || existing.status;
+      existing.startDate = existing.startDate || member.joinDate || "";
+      existing.day14Due = existing.day14Due || addDays(existing.startDate, 14);
+      existing.day28Due = existing.day28Due || addDays(existing.startDate, 28);
+      continue;
+    }
+
+    state.cadets.push(normalizeCadet({
+      employeeNumber: member.employeeNumber,
+      name: member.name,
+      callsign: member.callsign,
+      timezone: member.timezone,
+      status: member.status,
+      startDate: member.joinDate
+    }));
+  }
+  state.cadets.sort((a, b) => String(a.name || a.callsign).localeCompare(String(b.name || b.callsign)));
+}
+
 function memberKey(member) {
   return normalizeKey(member.employeeNumber || "") || `${normalizeKey(member.name)}:${normalizeKey(member.callsign)}`;
 }
@@ -569,7 +608,10 @@ function importRows(rows) {
   for (const row of rows) {
     if (looksLikeCadet(row)) cadetRows.push(cadetFromRow(row));
   }
-  state.cadets = cadetRows.length ? replaceByName(state.cadets, cadetRows, normalizeCadet) : state.cadets;
+  // A partial read must not erase cadets already found on the roster or their
+  // individual tabs. The roster reconciliation removes the dependency on one
+  // particular overview-sheet layout containing every current cadet.
+  state.cadets = cadetRows.length ? mergeByName(state.cadets, cadetRows, normalizeCadet) : state.cadets;
   state.lastUpdated = new Date().toISOString();
     recordSyncAttempt("success", "Success — all available sources synced");
   saveState();
@@ -584,6 +626,8 @@ function importRosterRows(rows) {
     .filter((member) => member.name || member.callsign || member.employeeNumber);
 
   const nextMembers = replaceMembers(state.members, memberRows);
+  state.members = nextMembers;
+  mergeCurrentRosterCadets();
   const previousByKey = new Map(previousMembers.map((member) => [memberKey(member), member]));
   const nextByKey = new Map(nextMembers.map((member) => [memberKey(member), member]));
 
@@ -1558,22 +1602,12 @@ function rowsToObjects(values = [], cellRows = []) {
 async function importPrivateGoogleSheet(options = {}) {
   const { id, gid } = sheetInfoFromUrl(els.googleUrl?.value || state.settings?.googleUrl || DEFAULT_SHEET_URL);
   const metadata = await sheetMetadata(id, options);
+  latestCadetSpreadsheetId = id;
+  latestCadetSheets = metadata.sheets || [];
   const title = findSheetTitle(metadata.sheets || [], gid);
   const range = encodeURIComponent(`'${title.replace(/'/g, "''")}'`);
   const values = await fetchSheetJson(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${range}?majorDimension=ROWS`, options);
   const count = importRows(rowsFromValues(values.values || []));
-
-  // The main list has rendered at this point. Do not hold the whole sync
-  // open while every personal cadet tab is read.
-  void applyMyRaFromCadetTabs(
-    id,
-    metadata.sheets || [],
-    { ...options, prompt: "" }
-  ).catch((error) => {
-    cadetPersonalSyncProgress.active = false;
-    console.error("Personal cadet sheet refresh failed:", error);
-    renderCadetPersonalSyncProgress();
-  });
 
   return count;
 }
@@ -2341,6 +2375,20 @@ async function importGoogleSheet(options = {}) {
     addResult("Roster Sheet", true, `${rosterCount} roster row(s)`);
   } catch (error) {
     addResult("Roster Sheet", false, "Roster was not refreshed", error);
+  }
+
+  // Reconcile the current roster first so every active cadet is present before
+  // personal tabs apply Day 1/Day 2 ticks, RA history and coaching feedback.
+  if (latestCadetSpreadsheetId && latestCadetSheets.length) {
+    void applyMyRaFromCadetTabs(
+      latestCadetSpreadsheetId,
+      latestCadetSheets,
+      { ...tokenOptions, prompt: "" }
+    ).catch((error) => {
+      cadetPersonalSyncProgress.active = false;
+      console.error("Personal cadet sheet refresh failed:", error);
+      renderCadetPersonalSyncProgress();
+    });
   }
 
   try {
