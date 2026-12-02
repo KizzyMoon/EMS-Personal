@@ -17,6 +17,8 @@ body { background: var(--ems-bg) !important; color: var(--ems-text); }
 button, input, select, textarea { font: inherit; }
 
 @media (min-width: 901px) {
+  body { padding-bottom: 0 !important; }
+
   .app {
     display: grid !important;
     grid-template-columns: 196px minmax(0, 1fr) !important;
@@ -36,31 +38,67 @@ button, input, select, textarea { font: inherit; }
     border: 0 !important;
     border-right: 1px solid var(--ems-border) !important;
     background: var(--ems-sidebar) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
 
-  .brand { flex: 0 0 72px; padding: 14px 18px !important; }
+  .brand { position: static !important; display: flex !important; flex: 0 0 72px; width: 100% !important; min-width: 0 !important; padding: 14px 18px !important; }
   .brand img { width: 34px !important; height: 34px !important; }
   .brand strong { font-size: 0.92rem !important; }
   .brand small { display: none; }
 
   .topbar > nav {
+    position: static !important;
+    inset: auto !important;
     display: flex !important;
     flex-direction: column;
+    align-items: stretch !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
     gap: 5px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
     padding: 14px 10px !important;
     border: 0 !important;
     background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
   }
 
   .topbar > nav button,
   .topbar > nav .mobile-settings-tab {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
     justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
     min-height: 40px !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
     border: 0 !important;
     border-radius: 6px !important;
     padding: 8px 11px !important;
     color: var(--ems-text) !important;
     font-size: 0.86rem !important;
+    text-align: left !important;
+    overflow: visible !important;
+  }
+
+  .topbar > nav button > span {
+    display: block !important;
+    width: auto !important;
+    color: inherit !important;
+    font-size: .86rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
   }
 
   .topbar > nav button.active {
@@ -68,9 +106,11 @@ button, input, select, textarea { font: inherit; }
     background: color-mix(in srgb, var(--ems-rose) 78%, #452b35) !important;
   }
 
-  .topbar > nav .nav-icon { width: 18px !important; height: 18px !important; }
+  .topbar > nav button.active::after { content: none !important; }
+
+  .topbar > nav .nav-icon { display: block !important; flex: 0 0 18px !important; width: 18px !important; min-width: 18px !important; height: 18px !important; min-height: 18px !important; margin: 0 !important; }
   .nav-symbol { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 4px; font-size: 0.65rem; font-weight: 900; }
-  .sidebar-page-count { margin-left: auto !important; }
+  .sidebar-page-count { position: static !important; width: auto !important; min-width: 19px !important; height: auto !important; margin-left: auto !important; padding: 2px 5px !important; font-size: .62rem !important; line-height: 1.2 !important; }
   .sidebar-quick-links, .sidebar-settings-button { display: none !important; }
 
   .toolbar {
